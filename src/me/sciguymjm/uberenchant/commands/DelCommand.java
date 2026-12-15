@@ -32,10 +32,6 @@ import java.util.stream.Collectors;
  */
 public class DelCommand extends UberTabCommand {
 
-    public DelCommand() {
-        super("udel");
-    }
-
     @Override
     public boolean onCmd() {
         if (args.length != 0) {

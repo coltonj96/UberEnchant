@@ -14,10 +14,6 @@ import java.util.List;
  */
 public class ListCommand extends UberTabCommand {
 
-    public ListCommand() {
-        super("ulist");
-    }
-
     @Override
     public boolean onCmd() {
         if (args.length == 1)

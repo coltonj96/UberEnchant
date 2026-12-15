@@ -5,11 +5,12 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.enchantments.Enchantment;
 
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
 
 public class UberRecord {
 
-    private static Set<UberRecord> values = new HashSet<>();
+    private static volatile Set<UberRecord> values = ConcurrentHashMap.newKeySet();
 
     protected Enchantment enchantment;
     protected NamespacedKey key;
@@ -280,6 +281,10 @@ public class UberRecord {
     }
 
     protected static void reset() {
-        values = new HashSet<>();
+        values = ConcurrentHashMap.newKeySet();
+    }
+
+    static void replaceRecords(Set<UberRecord> records) {
+        values = records;
     }
 }

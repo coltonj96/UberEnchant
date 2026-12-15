@@ -36,10 +36,6 @@ import java.util.*;
  */
 public class AddCommand extends UberTabCommand {
 
-    public AddCommand() {
-        super("uadd");
-    }
-
     @Override
     public boolean onCmd() {
         if (args.length != 0) {
@@ -284,7 +280,7 @@ public class AddCommand extends UberTabCommand {
                 }
             }
             if (enchant instanceof EffectEnchantment effect && tag == BoolTag.ON_HELD && !UberUtils.containsMeta(item, enchant, BoolTag.ON_HELD) && value)
-                UberRunnable.addTask(player.getUniqueId() + "_HELD", new HeldEffectTask(player, effect, (p, i, e) ->
+                UberRunnable.addTask(player, player.getUniqueId() + "_HELD", new HeldEffectTask(player, effect, (p, i, e) ->
                         i.getType().equals(Material.AIR) ||
                                 !e.containsEnchantment(i) ||
                                 !BoolTag.ON_HELD.test(i, e)));

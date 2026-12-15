@@ -14,10 +14,6 @@ import java.util.List;
  */
 public class ClearCommand extends UberTabCommand {
 
-    public ClearCommand() {
-        super("uclear");
-    }
-
     @Override
     public boolean onCmd() {
         if (args.length == 1) {

@@ -21,6 +21,7 @@ import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryType;
 
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
 /**
@@ -28,12 +29,12 @@ import java.util.stream.Collectors;
  */
 public class EnchantmentTableEvents implements Listener {
 
-    private final Map<UUID, CustomOffer> players = new HashMap<>();
-    private final Map<UUID, Map<UberEnchantment, Integer>> books = new HashMap<>();
-    public static Set<String> disabled;
+    private final Map<UUID, CustomOffer> players = new ConcurrentHashMap<>();
+    private final Map<UUID, Map<UberEnchantment, Integer>> books = new ConcurrentHashMap<>();
+    public static volatile Set<String> disabled;
 
     private static boolean initialized = false;
-    private static boolean reroll;
+    private static volatile boolean reroll;
 
     public EnchantmentTableEvents() {
         initialized = true;

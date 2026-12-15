@@ -13,10 +13,6 @@ import java.util.List;
  */
 public class HelpCommand extends UberTabCommand {
 
-    public HelpCommand() {
-        super("uhelp");
-    }
-
     @Override
     public boolean onCmd() {
         if (hasPermission("uber.help")) {

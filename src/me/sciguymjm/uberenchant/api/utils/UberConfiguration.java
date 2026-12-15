@@ -51,7 +51,7 @@ public class UberConfiguration {
         return UberRecord.getRecords(filter);
     }
 
-    private static final Set<File> files = new HashSet<>();
+    private static final Set<File> files = ConcurrentHashMap.newKeySet();
 
     /**
      * Loads UberRecords found in specified Yaml file. Usage:
@@ -64,12 +64,16 @@ public class UberConfiguration {
      * @see #loadFromFile(String)
      * @see #loadFromFile(String, String)
      */
-    @SuppressWarnings("deprecation")
     public static void loadFromFile(File file) {
-        YamlConfiguration data = YamlConfiguration.loadConfiguration(file);
         files.add(file);
+        loadFromFile(file, UberRecord.getRecords());
+    }
+
+    @SuppressWarnings("deprecation")
+    private static void loadFromFile(File file, Set<UberRecord> records) {
+        YamlConfiguration data = YamlConfiguration.loadConfiguration(file);
         for (Enchantment enchant : enchantments.stream().distinct().toList()) {
-            if (UberRecord.getRecords().stream().anyMatch(e -> e.getEnchant().equals(enchant)))
+            if (records.stream().anyMatch(e -> e.getEnchant().equals(enchant)))
                 continue;
                     //displayName = FileUtils.get(ex, "enchants/" + key.getKey() + ".yml", "Definition.DisplayName", displayName, String.class);
             NamespacedKey key = VersionUtils.getKey(enchant);
@@ -123,9 +127,9 @@ public class UberConfiguration {
                         section.getStringList("aliases"),
                         list);
                 if (key.getNamespace().equalsIgnoreCase("ExcellentEnchants"))
-                    UberRecord.addRecord(new ExcellentEnchantsRecord(record));
+                    records.add(new ExcellentEnchantsRecord(record));
                 else
-                    UberRecord.addRecord(record);
+                    records.add(record);
             }
         }
     }
@@ -262,11 +266,12 @@ public class UberConfiguration {
     }
 
     public static void reloadAll() {
-        UberRecord.reset();
+        Set<UberRecord> records = ConcurrentHashMap.newKeySet();
         files.forEach(f -> {
             if (f.exists())
-                loadFromFile(f);
+                loadFromFile(f, records);
         });
+        UberRecord.replaceRecords(records);
     }
 
     /**

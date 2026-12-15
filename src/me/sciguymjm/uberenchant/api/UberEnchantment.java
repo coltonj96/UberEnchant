@@ -342,7 +342,7 @@ public abstract class UberEnchantment extends Enchantment implements Listener/*,
      * @param task The task to add
      */
     protected void addTask(Entity entity, String id, UberTask task) {
-        UberRunnable.addTask(entity.getUniqueId() + "_" + id + "_" + getKey(), task);
+        UberRunnable.addTask(entity, entity.getUniqueId() + "_" + id + "_" + getKey(), task);
     }
 
     protected <T> T getTag(ItemStack item, UberMeta<T> tag) {

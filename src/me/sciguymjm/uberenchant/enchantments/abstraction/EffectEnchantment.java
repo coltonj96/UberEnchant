@@ -1,6 +1,5 @@
 package me.sciguymjm.uberenchant.enchantments.abstraction;
 
-import me.sciguymjm.uberenchant.UberEnchant;
 import me.sciguymjm.uberenchant.api.UberEnchantment;
 import me.sciguymjm.uberenchant.api.utils.persistence.tags.*;
 import me.sciguymjm.uberenchant.api.utils.persistence.UberMeta;
@@ -17,6 +16,7 @@ import me.sciguymjm.uberenchant.enchantments.effects.armor.helmet.NightVisionEnc
 import me.sciguymjm.uberenchant.enchantments.effects.armor.helmet.WaterBreathingEnchantment;
 import me.sciguymjm.uberenchant.enchantments.tasks.HeldEffectTask;
 import me.sciguymjm.uberenchant.enchantments.tasks.ShieldEffectTask;
+import me.sciguymjm.uberenchant.utils.Scheduler;
 import me.sciguymjm.uberenchant.utils.UberEffects;
 import me.sciguymjm.uberenchant.utils.Versions;
 import me.sciguymjm.uberenchant.utils.plugins.TownyUtils;
@@ -38,7 +38,6 @@ import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.potion.PotionEffect;
-import org.bukkit.scheduler.BukkitRunnable;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -435,17 +434,11 @@ public abstract class EffectEnchantment extends UberEnchantment {
                             !e.containsEnchantment(i) ||
                             !BoolTag.ON_SHIELD.test(i, e) ||
                             !((Player) p).isBlocking());
-            new BukkitRunnable() {
-
-                final Player player = event.getPlayer();
-
-                @Override
-                public void run() {
-                    if (!player.isBlocking())
-                        cancel();
+            Player player = event.getPlayer();
+            Scheduler.later(player, 6L, () -> {
+                if (player.isBlocking())
                     addTask(player, "SHIELD", task);
-                }
-            }.runTaskLater(UberEnchant.instance(), 6);
+            });
         }
     }
 }

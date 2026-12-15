@@ -34,10 +34,6 @@ import java.util.stream.Collectors;
  */
 public class SetCommand extends UberTabCommand {
 
-    public SetCommand() {
-        super("uset");
-    }
-
     @Override
     public boolean onCmd() {
         if (args.length != 0) {
@@ -308,7 +304,7 @@ public class SetCommand extends UberTabCommand {
                 }
             }
             if (enchant instanceof EffectEnchantment effect && tag == BoolTag.ON_HELD && !BoolTag.ON_HELD.test(item, effect) && value)
-                UberRunnable.addTask(player.getUniqueId().toString() + "_HELD", new HeldEffectTask(player, effect, (p, i, e) ->
+                UberRunnable.addTask(player, player.getUniqueId() + "_HELD", new HeldEffectTask(player, effect, (p, i, e) ->
                         i.getType().equals(Material.AIR) ||
                                 !e.containsEnchantment(i) ||
                                 !BoolTag.ON_HELD.test(i, e)));
