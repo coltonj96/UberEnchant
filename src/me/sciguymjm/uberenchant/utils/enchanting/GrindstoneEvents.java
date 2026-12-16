@@ -1,8 +1,8 @@
 package me.sciguymjm.uberenchant.utils.enchanting;
 
-import me.sciguymjm.uberenchant.UberEnchant;
 import me.sciguymjm.uberenchant.api.UberEnchantment;
 import me.sciguymjm.uberenchant.api.utils.UberUtils;
+import me.sciguymjm.uberenchant.utils.Scheduler;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -11,9 +11,7 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.inventory.PrepareGrindstoneEvent;
 import org.bukkit.inventory.GrindstoneInventory;
-import org.bukkit.inventory.InventoryView;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.scheduler.BukkitRunnable;
 
 import java.util.Map;
 import java.util.Random;
@@ -79,11 +77,11 @@ public class GrindstoneEvents implements Listener {
                 if (empty(cursor) && !empty(current))
                     return;
                 event.setCursor(current);
-                new BukkitRunnable() {
-                    public void run() {
+                var player = event.getWhoClicked();
+                Scheduler.later(player, 1L, () -> {
+                    if (player.getOpenInventory().getTopInventory().equals(inventory))
                         inventory.setItem(slot, cursor);
-                    }
-                }.runTask(UberEnchant.instance());
+                });
                 return;
             }
         }

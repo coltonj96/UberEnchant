@@ -98,9 +98,7 @@ public class CustomOffer {
     }
 
     private double getBonusValue(Material material) {
-        if (EnchantmentTableUtils.bonusBlocks().containsKey(material))
-            return EnchantmentTableUtils.bonusBlocks().get(material);
-        return 0;
+        return EnchantmentTableUtils.bonusBlocks().getOrDefault(material, 0.0);
     }
 
     public boolean hasEnchanted() {

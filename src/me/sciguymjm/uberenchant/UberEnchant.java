@@ -21,7 +21,6 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.server.ServerLoadEvent;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
-import org.bukkit.scheduler.BukkitRunnable;
 
 import java.io.File;
 import java.io.IOException;
@@ -71,7 +70,7 @@ public class UberEnchant extends JavaPlugin {
         registerEvents(new Listener() {
             @EventHandler
             public void OnLoad(ServerLoadEvent event) {
-                new BukkitRunnable() {
+                Scheduler.global(new Runnable() {
                     private String toggle(boolean toggle) {
                         return toggle ? "&aEnabled" : "&cDisabled";
                     }
@@ -113,7 +112,7 @@ public class UberEnchant extends JavaPlugin {
                         strings.forEach(string -> log(Level.INFO, "&8||  &5" + string + " ".repeat(length - string.length()+2) + "&8||"));
                         log(Level.INFO, "&8" + "=".repeat(length+4));
                     }
-                }.runTask(plugin);
+                });
             }
         });
 

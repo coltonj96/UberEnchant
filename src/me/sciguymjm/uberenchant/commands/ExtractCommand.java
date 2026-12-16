@@ -22,10 +22,6 @@ import java.util.Set;
  */
 public class ExtractCommand extends UberTabCommand {
 
-    public ExtractCommand() {
-        super("uextract");
-    }
-
     @Override
     public boolean onCmd() {
         if (args.length != 0)

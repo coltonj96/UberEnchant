@@ -17,10 +17,6 @@ import java.util.Set;
  */
 public class CostCommand extends UberTabCommand {
 
-    public CostCommand() {
-        super("ucost");
-    }
-
     @Override
     public boolean onCmd() {
         if (args.length != 0)

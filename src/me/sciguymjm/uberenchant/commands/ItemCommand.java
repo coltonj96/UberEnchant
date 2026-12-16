@@ -3,6 +3,7 @@ package me.sciguymjm.uberenchant.commands;
 import me.sciguymjm.uberenchant.commands.abstraction.UberTabCommand;
 import me.sciguymjm.uberenchant.utils.ItemFileUtils;
 import me.sciguymjm.uberenchant.utils.Reply;
+import me.sciguymjm.uberenchant.utils.Scheduler;
 import me.sciguymjm.uberenchant.utils.enchanting.EnchantmentUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -10,14 +11,9 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 
 public class ItemCommand extends UberTabCommand {
-
-    public ItemCommand() {
-        super("uitem");
-    }
 
     @Override
     public boolean onCmd() {
@@ -71,7 +67,7 @@ public class ItemCommand extends UberTabCommand {
     }
 
     private void load() {
-        boolean other = false;
+        Player target = player;
         if (args.length < 2) {
             response(Reply.ARGUMENTS);
             return;
@@ -81,35 +77,52 @@ public class ItemCommand extends UberTabCommand {
                 response(Reply.PERMISSIONS);
                 return;
             }
-            player = Bukkit.getPlayerExact(args[2]);
-            if (player == null) {
+            target = Bukkit.getPlayerExact(args[2]);
+            if (target == null) {
                 localized("&c", "actions.item.load.player.fail");
                 return;
             }
-            other = true;
         }
-        if (player == null) {
+        if (target == null) {
             localized("&c", "actions.item.console", args[0]);
             return;
         }
-        ItemStack item = null;
-        if (args.length >= 2)
-            item = ItemFileUtils.load(args[1]);
-        if (item != null) {
-            HashMap<Integer, ItemStack> map = player.getInventory().addItem(item);
-            if (!map.isEmpty()) {
-                player.getWorld().dropItemNaturally(player.getLocation(), map.get(0));
-                if (other)
-                    localized("&c", "actions.item.load.player.inventory", player.getDisplayName());
-                else
-                    localized("&c", "actions.item.load.inventory");
-            } else
-                if (other)
-                    localized("&a", "actions.item.load.player.success", player.getDisplayName(), args[1]);
-                else
-                    localized("&a", "actions.item.load.success", args[1]);
-        } else
+        ItemStack item = ItemFileUtils.load(args[1]);
+        if (item == null) {
             localized("&c", "actions.item.load.fail", args[1]);
+            return;
+        }
+        if (args.length != 3) {
+            if (give(player, item))
+                localized("&a", "actions.item.load.success", args[1]);
+            else
+                localized("&c", "actions.item.load.inventory");
+            return;
+        }
+        Player recipient = target;
+        Scheduler.forEntity(recipient, () -> {
+            boolean fits = give(recipient, item);
+            String name = recipient.getDisplayName();
+            reply(() -> {
+                if (fits)
+                    localized("&a", "actions.item.load.player.success", name, args[1]);
+                else
+                    localized("&c", "actions.item.load.player.inventory", name);
+            });
+        }, () -> reply(() -> localized("&c", "actions.item.load.player.fail")));
+    }
+
+    private boolean give(Player recipient, ItemStack item) {
+        var remaining = recipient.getInventory().addItem(item);
+        remaining.values().forEach(stack -> recipient.getWorld().dropItemNaturally(recipient.getLocation(), stack));
+        return remaining.isEmpty();
+    }
+
+    private void reply(Runnable message) {
+        if (player != null)
+            Scheduler.forEntity(player, message, null);
+        else
+            Scheduler.global(message);
     }
 
     private void delete() {

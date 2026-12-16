@@ -1,6 +1,5 @@
 package me.sciguymjm.uberenchant.utils.enchanting;
 
-import me.sciguymjm.uberenchant.UberEnchant;
 import me.sciguymjm.uberenchant.api.utils.UberConfiguration;
 import me.sciguymjm.uberenchant.api.utils.UberUtils;
 import me.sciguymjm.uberenchant.api.utils.persistence.UberMeta;
@@ -9,13 +8,13 @@ import me.sciguymjm.uberenchant.enchantments.abstraction.EffectEnchantment;
 import me.sciguymjm.uberenchant.utils.ChatUtils;
 import me.sciguymjm.uberenchant.utils.Debugging;
 import me.sciguymjm.uberenchant.utils.FileUtils;
+import me.sciguymjm.uberenchant.utils.Scheduler;
 import me.sciguymjm.uberenchant.utils.plugins.ProtocolLibUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Material;
 import org.bukkit.Tag;
 import org.bukkit.enchantments.Enchantment;
-import org.bukkit.entity.HumanEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -28,10 +27,8 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.Damageable;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.Repairable;
-import org.bukkit.scheduler.BukkitRunnable;
 
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 /**
@@ -39,10 +36,10 @@ import java.util.Map;
  */
 public class AnvilEvents implements Listener {
 
-    private static boolean colors;
-    private static boolean ignore;
-    private static boolean has_limit;
-    private static int limit;
+    private static volatile boolean colors;
+    private static volatile boolean ignore;
+    private static volatile boolean has_limit;
+    private static volatile int limit;
 
     private static boolean initialized = false;
 
@@ -85,19 +82,6 @@ public class AnvilEvents implements Listener {
         return meta instanceof Damageable;
     }
 
-    public interface Test {
-        void run();
-    }
-
-    private void sched(Test test) {
-        new BukkitRunnable() {
-            @Override
-            public void run() {
-                test.run();
-            }
-        }.runTask(UberEnchant.instance());
-    }
-
     @EventHandler
     public void test(InventoryClickEvent event) {
         Inventory inv = event.getInventory();
@@ -112,9 +96,8 @@ public class AnvilEvents implements Listener {
                 item.setItemMeta(meta);
             }
             //Bukkit.getServer().getPluginManager().callEvent(new PrepareAnvilEvent(anvil, anvil.getItem(2)));
-            sched(() -> {
-                ((Player) event.getWhoClicked()).updateInventory();
-            });
+            Player player = (Player) event.getWhoClicked();
+            Scheduler.later(player, 1L, player::updateInventory);
         }
     }
 
@@ -128,24 +111,21 @@ public class AnvilEvents implements Listener {
                 meta.setDisplayName(name);
                 item.setItemMeta(meta);
             }
-            List<HumanEntity> viewers = event.getInventory().getViewers();
-            if (viewers.isEmpty())
-                return;
-            Player player = (Player) viewers.get(0);
-            sched(() -> {
-                if (!player.getGameMode().equals(GameMode.CREATIVE))
-                    ProtocolLibUtils.setBypass(player, false);
-            });
+            setBypass((Player) event.getPlayer(), false);
         }
+    }
+
+    private void setBypass(Player player, boolean bypass) {
+        Scheduler.later(player, 1L, () -> {
+            if (!player.getGameMode().equals(GameMode.CREATIVE))
+                ProtocolLibUtils.setBypass(player, bypass);
+        });
     }
 
     @EventHandler
     public void onReload(ServerLoadEvent event) {
         if (event.getType().equals(ServerLoadEvent.LoadType.RELOAD))
-            Bukkit.getOnlinePlayers().forEach(player -> {
-                if (!player.getGameMode().equals(GameMode.CREATIVE))
-                    ProtocolLibUtils.setBypass(player, false);
-            });
+            Bukkit.getOnlinePlayers().forEach(player -> setBypass(player, false));
     }
 
     @EventHandler(priority = EventPriority.HIGHEST)
@@ -162,11 +142,7 @@ public class AnvilEvents implements Listener {
         if (ignore) {
             anvil.setMaximumRepairCost(1000);
 
-            sched(() -> {
-                Player p = anvil.getPlayer();
-                if (!p.getGameMode().equals(GameMode.CREATIVE))
-                    ProtocolLibUtils.setBypass(p, true);
-            });
+            setBypass(anvil.getPlayer(), true);
         }
 
         ItemStack item = anvil.getItem(0);

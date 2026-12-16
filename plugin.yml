@@ -4,6 +4,7 @@ authors: [coltonj96]
 main: me.sciguymjm.uberenchant.UberEnchant
 version: ${project.version}
 api-version: 1.18
+folia-supported: true
 softdepend: [WorldGuard, Towny, Vault, ProtocolLib]
 website: https://dev.bukkit.org/projects/uberenchant
 

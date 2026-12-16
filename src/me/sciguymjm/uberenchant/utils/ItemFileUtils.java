@@ -9,26 +9,27 @@ public class ItemFileUtils extends FileUtils {
 
     private static final String items = "/other/items.yml";
 
-    public static void save(ItemStack item, String key) {
+    public static synchronized void save(ItemStack item, String key) {
         set(items, key.toLowerCase(Locale.ROOT), item);
     }
 
-    public static ItemStack load(String key) {
+    public static synchronized ItemStack load(String key) {
         return get(items, key.toLowerCase(Locale.ROOT), ItemStack.class);
     }
 
-    public static boolean delete(String key) {
+    public static synchronized boolean delete(String key) {
         if (!contains(key))
             return false;
         set(items, key, null);
         return true;
     }
 
-    public static boolean contains(String key) {
+    public static synchronized boolean contains(String key) {
         return contains(items, key);
     }
 
-    public static Set<String> getNames() {
-        return loadConfig(items).getKeys(false);
+    public static synchronized Set<String> getNames() {
+        var config = loadConfig(items);
+        return config == null ? Set.of() : config.getKeys(false);
     }
 }

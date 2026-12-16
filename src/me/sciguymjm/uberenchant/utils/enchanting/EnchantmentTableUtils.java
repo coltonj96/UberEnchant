@@ -18,6 +18,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
 
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 
@@ -26,18 +27,17 @@ import java.util.stream.Stream;
  */
 public class EnchantmentTableUtils {
 
-    public static Map<UUID, Long> seed;
+    public static final Map<UUID, Long> seed = new ConcurrentHashMap<>();
 
-    private static boolean floor_bonus;
-    private static Map<Material, Double> bonus_map;
-    private static WeightedChance<Integer> weight;
+    private static volatile boolean floor_bonus;
+    private static volatile Map<Material, Double> bonus_map;
+    private static volatile WeightedChance<Integer> weight;
 
-    private static Map<Enchantment, OtherData> other;
+    private static volatile Map<Enchantment, OtherData> other;
 
     public static void init() {
-        seed = new HashMap<>();
         floor_bonus = FileUtils.get("/mechanics/enchantment_table.yml", "floor_bonus", false, Boolean.class);
-        bonus_map = new HashMap<>();
+        Map<Material, Double> bonuses = new HashMap<>();
         FileUtils.loadConfig("/mechanics/enchantment_table.yml").getStringList("bonus_blocks").forEach(e -> {
             String[] split = e.split(":");
 
@@ -49,8 +49,9 @@ public class EnchantmentTableUtils {
                 throw new RuntimeException(err);
             }
             if (key != null && key.isBlock())
-                bonus_map.put(key, value);
+                bonuses.put(key, value);
         });
+        bonus_map = bonuses;
         weight = new WeightedChance<>(
                 new WeightedEntry<>(0, 0.12),
                 new WeightedEntry<>(1, 0.22),
@@ -58,7 +59,7 @@ public class EnchantmentTableUtils {
                 new WeightedEntry<>(3, 0.22),
                 new WeightedEntry<>(4, 0.12)
         );
-        other = new HashMap<>();
+        Map<Enchantment, OtherData> integrations = new HashMap<>();
         Plugin ex = Bukkit.getPluginManager().getPlugin("ExcellentEnchants");
         if (ex != null && ex.isEnabled()) {
             YamlConfiguration types = FileUtils.loadConfig(ex, "item_types.yml");
@@ -74,10 +75,11 @@ public class EnchantmentTableUtils {
                     String targets = config.getString("Definition.PrimaryItems");
                     boolean treasure = config.getBoolean("Distribution.Treasure");
                     List<String> valid = types.getStringList("Categories." + targets + ".Items");
-                    other.put(record.getEnchant(), new OtherData(weight, minBase, minPer, maxBase, maxPer, valid, treasure));
+                    integrations.put(record.getEnchant(), new OtherData(weight, minBase, minPer, maxBase, maxPer, valid, treasure));
                 }
             });
         }
+        other = integrations;
     }
 
     /**
@@ -471,8 +473,9 @@ public class EnchantmentTableUtils {
 
     public static double customWeight(Enchantment enchantment) {
         double weight = 0.0;
-        if (other.containsKey(enchantment))
-            weight = other.get(enchantment).weight;
+        OtherData data = other.get(enchantment);
+        if (data != null)
+            weight = data.weight;
         return (enchantment instanceof UberEnchantment uber) ? uber.getRarity().getWeight() : weight;
     }
 
@@ -533,8 +536,9 @@ public class EnchantmentTableUtils {
 
     private static int customMin(int i, Enchantment e, Cost c) {
         int value = 1 + 10 * (i - 1);
-        if (other.containsKey(e))
-            value = c.calc(other.get(e).minBase, other.get(e).minPer);
+        OtherData data = other.get(e);
+        if (data != null)
+            value = c.calc(data.minBase, data.minPer);
         return value;
     }
 
@@ -589,8 +593,9 @@ public class EnchantmentTableUtils {
 
     private static int customMax(int i, Enchantment e, Cost c) {
         int value = minCost(i, e) + 5;
-        if (other.containsKey(e))
-            value = c.calc(other.get(e).maxBase, other.get(e).maxPer);
+        OtherData data = other.get(e);
+        if (data != null)
+            value = c.calc(data.maxBase, data.maxPer);
         return value;
     }
 

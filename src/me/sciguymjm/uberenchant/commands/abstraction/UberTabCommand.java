@@ -1,6 +1,5 @@
 package me.sciguymjm.uberenchant.commands.abstraction;
 
-import me.sciguymjm.uberenchant.UberEnchant;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -12,13 +11,9 @@ import java.util.List;
  */
 public abstract class UberTabCommand extends UberCommand implements IUberTabComplete {
 
-    public UberTabCommand(String name) {
-        super(name);
-        UberEnchant.instance().getCommand(name).setTabCompleter(this);
-    }
-
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
+        this.command = command;
         this.sender = sender;
         this.args = args;
         if (sender instanceof Player player) {

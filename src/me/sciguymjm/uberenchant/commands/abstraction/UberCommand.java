@@ -6,10 +6,12 @@ import me.sciguymjm.uberenchant.utils.ChatUtils;
 import me.sciguymjm.uberenchant.utils.Reply;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
+import org.bukkit.command.PluginCommand;
 import org.bukkit.entity.Player;
 
 import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
 
 /**
  * Abstract class for internal use.
@@ -30,8 +32,12 @@ public abstract class UberCommand implements IUberCommand {
 
     protected String[] args;
 
-    public UberCommand(String name) {
-        UberEnchant.instance().getCommand(name).setExecutor(this);
+    // Each invocation has its own sender, player and arguments, even across concurrent regions.
+    private static void register(String name, Supplier<? extends UberCommand> factory) {
+        PluginCommand command = UberEnchant.instance().getCommand(name);
+        command.setExecutor((sender, cmd, label, args) -> factory.get().onCommand(sender, cmd, label, args));
+        command.setTabCompleter((sender, cmd, alias, args) -> factory.get() instanceof UberTabCommand tab
+                ? tab.onTabComplete(sender, cmd, alias, args) : null);
     }
 
     @Override
@@ -215,16 +221,16 @@ public abstract class UberCommand implements IUberCommand {
     }
 
     public static void init() {
-        new AddCommand();
-        new ClearCommand();
-        new CostCommand();
-        new DelCommand();
-        new ExtractCommand();
-        new HelpCommand();
-        new InsertCommand();
-        new ItemCommand();
-        new ListCommand();
-        new ReloadCommand();
-        new SetCommand();
+        register("uadd", AddCommand::new);
+        register("uclear", ClearCommand::new);
+        register("ucost", CostCommand::new);
+        register("udel", DelCommand::new);
+        register("uextract", ExtractCommand::new);
+        register("uhelp", HelpCommand::new);
+        register("uinsert", InsertCommand::new);
+        register("uitem", ItemCommand::new);
+        register("ulist", ListCommand::new);
+        register("ureload", ReloadCommand::new);
+        register("uset", SetCommand::new);
     }
 }

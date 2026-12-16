@@ -15,10 +15,6 @@ import java.util.List;
  */
 public class InsertCommand extends UberCommand {
 
-    public InsertCommand() {
-        super("uinsert");
-    }
-
     @Override
     public boolean onCmd() {
         if (args.length != 0) {
